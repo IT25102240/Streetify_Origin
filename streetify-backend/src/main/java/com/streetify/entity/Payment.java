@@ -5,12 +5,10 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
-
-//                 IT25102225
-//payment — Records the financial transaction for each completed trip.
-
-
-
+/**
+ * Payment — Records the financial transaction for each completed trip.
+ * Manual getters/setters (no Lombok — Java 24 compatibility).
+ */
 @Entity
 @Table(name = "payments", indexes = {
         @Index(name = "idx_payments_trip", columnList = "trip_id"),
@@ -67,9 +65,7 @@ public class Payment {
 
     public static PaymentBuilder builder() { return new PaymentBuilder(); }
 
-
-    //getters
-
+    // ── Getters ──────────────────────────────────────────────────────────────
     public Long getId() { return id; }
     public Trip getTrip() { return trip; }
     public Passenger getPassenger() { return passenger; }
@@ -84,10 +80,7 @@ public class Payment {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getProcessedAt() { return processedAt; }
 
-
-
-    //setters
-
+    // ── Setters ──────────────────────────────────────────────────────────────
     public void setId(Long id) { this.id = id; }
     public void setTrip(Trip trip) { this.trip = trip; }
     public void setPassenger(Passenger passenger) { this.passenger = passenger; }
@@ -101,10 +94,7 @@ public class Payment {
     public void setFailureReason(String failureReason) { this.failureReason = failureReason; }
     public void setProcessedAt(LocalDateTime processedAt) { this.processedAt = processedAt; }
 
-
-
-    //manual builder
-
+    // ── Manual Builder ────────────────────────────────────────────────────────
     public static class PaymentBuilder {
         private final Payment p = new Payment();
         public PaymentBuilder trip(Trip t) { p.trip = t; return this; }
@@ -117,7 +107,5 @@ public class Payment {
         public PaymentBuilder status(PaymentStatus s) { p.status = s; return this; }
         public PaymentBuilder retryCount(Integer r) { p.retryCount = r; return this; }
         public Payment build() { return p; }
-
-
     }
 }
