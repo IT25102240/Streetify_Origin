@@ -101,6 +101,29 @@ export default function ScreenDriver() {
   const [cancelReason, setCancelReason] = useState("Vehicle breakdown / technical issue");
   const [cancelling, setCancelling] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true);
+  const [driverTab, setDriverTab] = useState<"cockpit" | "history">("cockpit");
+  const [driverHistory, setDriverHistory] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historySearch, setHistorySearch] = useState("");
+  const [paidReceiptInfo, setPaidReceiptInfo] = useState<{ method: string; amount: number; txnId?: string } | null>(null);
+
+  const fetchDriverHistory = async () => {
+    setHistoryLoading(true);
+    try {
+      const email = tabStorage.getItem("user_email") || "";
+      const url = email ? `/rides/driver/history?driverEmail=${encodeURIComponent(email)}` : "/rides/driver/history";
+      const data = await apiClient<any[]>(url);
+      setDriverHistory(data || []);
+    } catch (err) {
+      console.error("Failed to fetch driver trip history:", err);
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDriverHistory();
+  }, []);
 
   const driverName = tabStorage.getItem("user_name") || "Kamal Perera";
   const driverInitials = driverName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
@@ -160,14 +183,24 @@ export default function ScreenDriver() {
         setIncoming(false);
         setActiveTrip(null);
         setActiveTripDbId(null);
+        setPaidReceiptInfo(null);
         tabStorage.removeItem('driver_trip_id');
         setStateError("Passenger cancelled the booking request.");
       }
     });
 
+    const unsubPayment = tripSyncService.subscribe("PAYMENT_COMPLETED", (data: any) => {
+      setPaidReceiptInfo({
+        method: String(data?.paymentMethod || "CASH").toUpperCase(),
+        amount: Number(data?.amount) || 0,
+        txnId: data?.txnId,
+      });
+    });
+
     return () => {
       unsubRequest();
       unsubCancel();
+      unsubPayment();
     };
   }, [online]);
 
@@ -281,7 +314,9 @@ export default function ScreenDriver() {
 
   async function acceptTrip() {
     if (!activeTrip) return;
-    const tripId = (activeTripDbId || activeTrip.id.replace("TRIP-", "")).toString();
+    setPaidReceiptInfo(null);
+    const rawTripId = (activeTripDbId || activeTrip.id).toString();
+    const tripId = rawTripId.replace(/\D/g, "") || rawTripId;
 
     // 1. Instantly broadcast RIDE_ACCEPTED to Passenger Tab 1
     tripSyncService.publishRideAccepted({
@@ -297,8 +332,10 @@ export default function ScreenDriver() {
     });
 
     try {
-      const res = await apiClient<any>(`/rides/accept/${tripId}`, { method: 'POST' });
-      const dbTripId = (res?.tripId || tripId).toString();
+      const driverEmail = tabStorage.getItem("user_email") || "";
+      const acceptUrl = driverEmail ? `/rides/accept/${tripId}?driverEmail=${encodeURIComponent(driverEmail)}` : `/rides/accept/${tripId}`;
+      const res = await apiClient<any>(acceptUrl, { method: 'POST' });
+      const dbTripId = String(res?.tripId || tripId).replace(/\D/g, "") || tripId;
       setActiveTripDbId(dbTripId);
       tabStorage.setItem('driver_trip_id', dbTripId);
       setIncoming(false);
@@ -338,13 +375,21 @@ export default function ScreenDriver() {
       );
     }
 
-    if (activeTripDbId && backendStatus) {
+    const numericTripId = Number(String(activeTripDbId || "").replace(/\D/g, ""));
+    if (numericTripId > 0 && backendStatus) {
       try {
-        await apiClient(`/trips/${activeTripDbId}/status`, {
+        const driverEmail = tabStorage.getItem("user_email") || "";
+        const statusUrl = driverEmail
+          ? `/trips/${numericTripId}/status?driverEmail=${encodeURIComponent(driverEmail)}`
+          : `/trips/${numericTripId}/status`;
+        await apiClient(statusUrl, {
           method: 'PUT',
-          body: JSON.stringify({ tripId: Number(activeTripDbId), status: backendStatus })
+          body: JSON.stringify({ tripId: numericTripId, status: backendStatus })
         });
         setStateError("");
+        if (nextState === "completed") {
+          fetchDriverHistory();
+        }
       } catch (err: any) {
         console.warn("Backend status update:", err);
       }
@@ -587,8 +632,119 @@ export default function ScreenDriver() {
           </div>
         </header>
 
+        {/* Cockpit / Trip History Switcher */}
+        <div className="px-5 pt-3 pb-2 border-b border-slate-800/60 flex items-center gap-2 bg-slate-900/20">
+          <button
+            type="button"
+            onClick={() => setDriverTab("cockpit")}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all ${
+              driverTab === "cockpit"
+                ? "bg-blue-600 text-white shadow"
+                : "bg-slate-800/60 text-slate-400 hover:text-white"
+            }`}
+          >
+            🚗 Live Cockpit
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDriverTab("history");
+              fetchDriverHistory();
+            }}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 ${
+              driverTab === "history"
+                ? "bg-emerald-600 text-white shadow"
+                : "bg-slate-800/60 text-slate-400 hover:text-white"
+            }`}
+          >
+            <span>📋 Trip History</span>
+            {driverHistory.length > 0 && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/30 font-mono">
+                {driverHistory.length}
+              </span>
+            )}
+          </button>
+        </div>
+
         {/* Scrollable Driver Controls */}
         <div className="flex-1 overflow-y-auto space-y-4 px-5 py-4">
+
+          {driverTab === "history" ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-black text-white">My Trip History</h2>
+                  <p className="text-[11px] text-slate-400">Saved trips for {driverName}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchDriverHistory}
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 font-bold"
+                >
+                  ↻ Refresh
+                </button>
+              </div>
+
+              <input
+                value={historySearch}
+                onChange={e => setHistorySearch(e.target.value)}
+                placeholder="Search by passenger, pickup, or dropoff…"
+                className="w-full px-3.5 py-2 bg-slate-800/80 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+
+              {historyLoading ? (
+                <div className="py-10 text-center text-xs text-slate-400">Loading your trip history…</div>
+              ) : (() => {
+                const filtered = driverHistory.filter(t => {
+                  const q = historySearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    (t.from || "").toLowerCase().includes(q) ||
+                    (t.to || "").toLowerCase().includes(q) ||
+                    (t.passenger || "").toLowerCase().includes(q) ||
+                    (t.id || "").toLowerCase().includes(q)
+                  );
+                });
+                if (filtered.length === 0) {
+                  return (
+                    <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center">
+                      <p className="text-2xl mb-2">📭</p>
+                      <p className="text-xs font-bold text-slate-300">No trips recorded in database yet</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Completed or cancelled trips will appear here automatically.</p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="space-y-2.5">
+                    {filtered.map((t: any) => (
+                      <div key={t.id} className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-mono text-slate-400">
+                            {t.id} · {t.date} {t.time}
+                          </span>
+                          <Pill color={t.status === "completed" ? "green" : t.status === "cancelled" ? "red" : "blue"}>
+                            {String(t.status || "").toUpperCase()}
+                          </Pill>
+                        </div>
+                        <div className="text-xs space-y-1">
+                          <p className="text-slate-200 font-semibold truncate">🟢 {t.from}</p>
+                          <p className="text-slate-300 truncate">🔵 {t.to}</p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] font-mono">
+                          <span className="text-slate-400">👤 {t.passenger} · {t.km} km</span>
+                          <div className="text-right">
+                            <span className="text-emerald-400 font-black">{t.fare}</span>
+                            <span className="text-slate-500 ml-1.5">({t.commission} comm.)</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          ) : (
+            <>
 
           {/* OFFLINE BANNER */}
           {!online && (
@@ -832,21 +988,43 @@ export default function ScreenDriver() {
                 </p>
               </div>
 
-              {/* PAYMENT COLLECTION NOTICE (For Driver to speak/confirm with passenger) */}
-              <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3.5 text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-lg">💵</span>
-                  <span className="text-xs font-black text-emerald-300 uppercase tracking-wider font-mono">
-                    Payment Collection Instruction
-                  </span>
+              {/* REAL-TIME PASSENGER PAYMENT STATUS / RECEIPT */}
+              {paidReceiptInfo ? (
+                <div className="bg-emerald-500/15 border-2 border-emerald-400/70 rounded-2xl p-4 text-left space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-emerald-300 uppercase tracking-wider font-mono">
+                      ✅ Passenger Payment Confirmed
+                    </span>
+                    <Pill color="green">PAID BY {paidReceiptInfo.method}</Pill>
+                  </div>
+                  <p className="text-sm font-black text-white font-mono">
+                    LKR {Math.round(paidReceiptInfo.amount || activeTrip.fareNum).toLocaleString()} · Paid via {paidReceiptInfo.method}
+                  </p>
+                  {paidReceiptInfo.txnId && (
+                    <p className="text-[11px] text-emerald-200/80 font-mono">
+                      Receipt Ref: {paidReceiptInfo.txnId}
+                    </p>
+                  )}
                 </div>
-                <p className="text-xs font-bold text-white leading-relaxed">
-                  • <span className="text-emerald-400 font-black">If Cash:</span> Collect exactly <span className="font-mono underline font-black text-emerald-300">{activeTrip.fare}</span> from passenger before departure.
-                </p>
-                <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                  • <span className="text-blue-300 font-bold">If Card / Wallet:</span> Auto-settled digitally. Advise passenger total charged is <span className="font-mono font-bold text-white">{activeTrip.fare}</span>.
-                </p>
-              </div>
+              ) : (
+                <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3.5 text-left">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">💵</span>
+                      <span className="text-xs font-black text-emerald-300 uppercase tracking-wider font-mono">
+                        Payment Collection Instruction
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-amber-300 animate-pulse">Waiting for passenger…</span>
+                  </div>
+                  <p className="text-xs font-bold text-white leading-relaxed">
+                    • <span className="text-emerald-400 font-black">If Cash:</span> Collect exactly <span className="font-mono underline font-black text-emerald-300">{activeTrip.fare}</span> from passenger before departure.
+                  </p>
+                  <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                    • <span className="text-blue-300 font-bold">If Card / Wallet:</span> Auto-settled digitally. Advise passenger total charged is <span className="font-mono font-bold text-white">{activeTrip.fare}</span>.
+                  </p>
+                </div>
+              )}
 
               {/* DETAILED COST & FUEL/FARE BREAKDOWN */}
               <div className="bg-slate-800/70 rounded-2xl p-3.5 text-xs font-mono text-left space-y-2 border border-slate-700">
@@ -885,7 +1063,7 @@ export default function ScreenDriver() {
               {/* ACTION BUTTONS: Next Trip / View History / Go Offline */}
               <div className="space-y-2 pt-1">
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Btn v="primary" size="lg" full onClick={() => { setState("idle"); setActiveTrip(null); setActiveTripDbId(null); }}>
+                  <Btn v="primary" size="lg" full onClick={() => { setState("idle"); setActiveTrip(null); setActiveTripDbId(null); setPaidReceiptInfo(null); }}>
                     ▶ Accept Next Trip
                   </Btn>
                   <Btn v="secondary" size="lg" full onClick={() => {
@@ -921,6 +1099,8 @@ export default function ScreenDriver() {
               </p>
             </div>
           </div>
+            </>
+          )}
 
         </div>
       </div>

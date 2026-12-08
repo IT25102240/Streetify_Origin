@@ -1,3 +1,13 @@
+/* 
+ * ============================================================================
+ * Member Name: mithun (IT25102193 Weerasingha W.A.M.B.)
+ * Module: Review, Rating, and Feedback Management (Review & Dispute Form)
+ * 
+ * COLOR MANAGEMENT (Buttons & Page):
+ * - Page Background: Inherited globally from src/index.css (body selector)
+ * - Buttons: Dispute submission uses the shared <Btn> component from src/ui.tsx.
+ * ============================================================================
+ */
 /**
  * Screen F — Customer Support Officer Portal
  * Implements UC35: Investigate Cancellation Disputes
@@ -7,7 +17,7 @@
  *   GET    /api/disputes                         → Ticket[]
  *   GET    /api/disputes/:id                     → Ticket (detail)
  *   PATCH  /api/disputes/:id/resolve             { resolution, status } → { ok }
- *   GET      /api/disputes/stats                   → { open, resolved, avgResponseHours }
+ *   GET    /api/disputes/stats                   → { open, resolved, avgResponseHours }
  */
 import { useState, useEffect } from "react";
 import { Btn, Card, Pill, Toast } from "../ui";
