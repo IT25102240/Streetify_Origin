@@ -1,20 +1,23 @@
 package com.streetify.service;
 
-import com.streetify.dao.*;
+import com.streetify.dao.DriverDAO;
+import com.streetify.dao.DriverDocumentDAO;
+import com.streetify.dao.PassengerDAO;
+import com.streetify.dao.UserDAO;
+import com.streetify.dao.VehicleDAO;
 import com.streetify.dto.AuthResponseDTO;
 import com.streetify.dto.DriverRegistrationDTO;
 import com.streetify.dto.LoginDTO;
 import com.streetify.dto.UserRegistrationDTO;
 import com.streetify.entity.*;
 import com.streetify.security.JwtUtil;
+import java.util.List;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * AuthService — Business logic for user authentication and registration.

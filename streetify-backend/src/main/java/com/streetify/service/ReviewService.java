@@ -61,7 +61,7 @@ public class ReviewService {
 
         // --- MOCK OVERRIDE FOR UI TESTING WITHOUT DRIVER ---
         if (trip.getDriver() == null) {
-            List<Driver> drivers = driverDAO.findAll();
+            java.util.List<Driver> drivers = driverDAO.findAll();
             if (!drivers.isEmpty()) {
                 trip.setDriver(drivers.get(0));
             } else {

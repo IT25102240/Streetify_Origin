@@ -101,11 +101,11 @@ public class ModuleAdminController {
         long openDisputes = disputeDAO.countOpenDisputes();
 
         return ResponseEntity.ok(Map.of(
-                "totalUsers", totalUsers,
-                "totalDrivers", totalDrivers,
-                "totalTrips", totalTrips,
-                "totalRevenue", totalRevenue,
-                "openDisputes", openDisputes
+            "totalUsers", totalUsers,
+            "totalDrivers", totalDrivers,
+            "totalTrips", totalTrips,
+            "totalRevenue", totalRevenue,
+            "openDisputes", openDisputes
         ));
     }
 
@@ -135,8 +135,8 @@ public class ModuleAdminController {
             String phone = (String) data.getOrDefault("phone", "");
             if (phone == null || phone.isBlank() || !isValidDriverPhone(phone)) {
                 return ResponseEntity.badRequest().body(Map.of(
-                        "status", "error",
-                        "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
+                    "status", "error",
+                    "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
                 ));
             }
             Driver driver = new Driver();
@@ -155,14 +155,14 @@ public class ModuleAdminController {
 
             String plate = ((String) data.getOrDefault("numberPlate", "CAB-" + (2000 + (savedDriver.getId() % 7000)))).toUpperCase().trim();
             Vehicle vehicle = Vehicle.builder()
-                    .driver(savedDriver)
-                    .vehicleType((String) data.getOrDefault("vehicleType", "CAR"))
-                    .numberPlate(plate)
-                    .yearOfManufacture(data.containsKey("yearOfManufacture") ? ((Number) data.get("yearOfManufacture")).intValue() : 2021)
-                    .make((String) data.getOrDefault("make", "Toyota"))
-                    .model((String) data.getOrDefault("model", "Prius"))
-                    .color((String) data.getOrDefault("color", "White"))
-                    .build();
+                .driver(savedDriver)
+                .vehicleType((String) data.getOrDefault("vehicleType", "CAR"))
+                .numberPlate(plate)
+                .yearOfManufacture(data.containsKey("yearOfManufacture") ? ((Number) data.get("yearOfManufacture")).intValue() : 2021)
+                .make((String) data.getOrDefault("make", "Toyota"))
+                .model((String) data.getOrDefault("model", "Prius"))
+                .color((String) data.getOrDefault("color", "White"))
+                .build();
             vehicleDAO.save(vehicle);
 
             List<String> docTypes = List.of("license", "reg", "insurance");
@@ -249,8 +249,8 @@ public class ModuleAdminController {
         long inactiveUsers = (totalUsers != null ? totalUsers : 0L) - (activeUsers != null ? activeUsers : 0L);
 
         Long verifiedDrivers = jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM users WHERE role = 'DRIVER' AND verification_status = 'APPROVED'",
-                Long.class
+            "SELECT count(*) FROM users WHERE role = 'DRIVER' AND verification_status = 'APPROVED'", 
+            Long.class
         );
 
         Map<String, Long> fleetCounts = new java.util.HashMap<>();
@@ -316,8 +316,8 @@ public class ModuleAdminController {
             String newEmail = updates.get("email") != null ? ((String) updates.get("email")).trim().toLowerCase() : "";
             if (newEmail.isEmpty() || !isValidEmail(newEmail)) {
                 return ResponseEntity.badRequest().body(Map.of(
-                        "status", "error",
-                        "message", "Email must be a valid email address containing the '@' symbol (e.g. user@streetify.lk)."
+                    "status", "error",
+                    "message", "Email must be a valid email address containing the '@' symbol (e.g. user@streetify.lk)."
                 ));
             }
             if (!newEmail.equalsIgnoreCase(user.getEmail())) {
@@ -342,8 +342,8 @@ public class ModuleAdminController {
             if (user.getRole() == UserRole.DRIVER) {
                 if (newPhone == null || newPhone.isBlank() || !isValidDriverPhone(newPhone)) {
                     return ResponseEntity.badRequest().body(Map.of(
-                            "status", "error",
-                            "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
+                        "status", "error",
+                        "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
                     ));
                 }
             }
@@ -369,7 +369,7 @@ public class ModuleAdminController {
         User user = userDAO.findById(id).orElseThrow(() -> new IllegalArgumentException("User not found: " + id));
         user.setActive(false);
         userDAO.save(user);
-
+        
         logAdminAction("DEACTIVATE_USER", "Deactivated user ID " + id, id, "USER");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "User " + id + " deactivated."));
     }
@@ -387,19 +387,19 @@ public class ModuleAdminController {
             User caller = userDAO.findByEmail(callerEmail).orElse(null);
             boolean isCallerMaster = caller != null && "vidura@streetify.lk".equalsIgnoreCase(caller.getEmail());
             boolean isCallerSuperAdmin = caller != null && "SUPER_ADMIN".equalsIgnoreCase(caller.getAdminRole());
-
+            
             if ("SUPER_ADMIN".equalsIgnoreCase(user.getAdminRole())) {
                 if (!isCallerMaster) {
                     return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body(Map.of(
-                            "status", "error",
-                            "message", "Access Denied: Only the Master Admin can delete Super Admin accounts."
+                        "status", "error", 
+                        "message", "Access Denied: Only the Master Admin can delete Super Admin accounts."
                     ));
                 }
             } else {
                 if (!isCallerSuperAdmin && !isCallerMaster) {
                     return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body(Map.of(
-                            "status", "error",
-                            "message", "Access Denied: Only Super Admin can delete other admin accounts."
+                        "status", "error", 
+                        "message", "Access Denied: Only Super Admin can delete other admin accounts."
                     ));
                 }
             }
@@ -410,36 +410,36 @@ public class ModuleAdminController {
         try { driverDocumentDAO.findByDriverId(id).forEach(driverDocumentDAO::delete); } catch (Exception ignored) {}
         try {
             reviewDAO.findAll().stream()
-                    .filter(r -> (r.getPassenger() != null && r.getPassenger().getId().equals(id)) || (r.getDriver() != null && r.getDriver().getId().equals(id)))
-                    .forEach(reviewDAO::delete);
+                .filter(r -> (r.getPassenger() != null && r.getPassenger().getId().equals(id)) || (r.getDriver() != null && r.getDriver().getId().equals(id)))
+                .forEach(reviewDAO::delete);
         } catch (Exception ignored) {}
         try {
             paymentDAO.findAll().stream()
-                    .filter(p -> (p.getPassenger() != null && p.getPassenger().getId().equals(id)) || (p.getDriver() != null && p.getDriver().getId().equals(id)))
-                    .forEach(paymentDAO::delete);
+                .filter(p -> (p.getPassenger() != null && p.getPassenger().getId().equals(id)) || (p.getDriver() != null && p.getDriver().getId().equals(id)))
+                .forEach(paymentDAO::delete);
         } catch (Exception ignored) {}
         try {
             tripDAO.findAll().stream()
-                    .filter(t -> (t.getPassenger() != null && t.getPassenger().getId().equals(id)) || (t.getDriver() != null && t.getDriver().getId().equals(id)))
-                    .forEach(tripDAO::delete);
+                .filter(t -> (t.getPassenger() != null && t.getPassenger().getId().equals(id)) || (t.getDriver() != null && t.getDriver().getId().equals(id)))
+                .forEach(tripDAO::delete);
         } catch (Exception ignored) {}
         try {
             disputeDAO.findAll().stream()
-                    .filter(d -> d.getPassenger() != null && d.getPassenger().getId().equals(id))
-                    .forEach(disputeDAO::delete);
+                .filter(d -> d.getPassenger() != null && d.getPassenger().getId().equals(id))
+                .forEach(disputeDAO::delete);
         } catch (Exception ignored) {}
         try {
             disputeDAO.findAll().stream()
-                    .filter(d -> id.equals(d.getResolvedByStaffId()))
-                    .forEach(d -> {
-                        d.setResolvedByStaffId(null);
-                        disputeDAO.save(d);
-                    });
+                .filter(d -> id.equals(d.getResolvedByStaffId()))
+                .forEach(d -> {
+                    d.setResolvedByStaffId(null);
+                    disputeDAO.save(d);
+                });
         } catch (Exception ignored) {}
         try {
             auditLogDAO.findAll().stream()
-                    .filter(a -> (a.getTargetUserId() != null && a.getTargetUserId().equals(id)) || (a.getPerformedByStaffId() != null && a.getPerformedByStaffId().equals(id)))
-                    .forEach(auditLogDAO::delete);
+                .filter(a -> (a.getTargetUserId() != null && a.getTargetUserId().equals(id)) || (a.getPerformedByStaffId() != null && a.getPerformedByStaffId().equals(id)))
+                .forEach(auditLogDAO::delete);
         } catch (Exception ignored) {}
 
         userDAO.delete(user);
@@ -454,14 +454,14 @@ public class ModuleAdminController {
         String callerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         User caller = userDAO.findByEmail(callerEmail).orElse(null);
         boolean isAuthorized = caller != null && (
-                "SUPER_ADMIN".equalsIgnoreCase(caller.getAdminRole()) ||
-                        "USER_MGMT".equalsIgnoreCase(caller.getAdminRole()) ||
-                        "vidura@streetify.lk".equalsIgnoreCase(caller.getEmail())
+            "SUPER_ADMIN".equalsIgnoreCase(caller.getAdminRole()) || 
+            "USER_MGMT".equalsIgnoreCase(caller.getAdminRole()) ||
+            "vidura@streetify.lk".equalsIgnoreCase(caller.getEmail())
         );
         if (!isAuthorized) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                    "status", "error",
-                    "message", "Access Denied: Only User Admin (USER_MGMT) or Super Admin can change user roles."
+                "status", "error", 
+                "message", "Access Denied: Only User Admin (USER_MGMT) or Super Admin can change user roles."
             ));
         }
 
@@ -476,8 +476,8 @@ public class ModuleAdminController {
             String phone = data.containsKey("phone") ? (String) data.get("phone") : user.getPhone();
             if (phone == null || phone.isBlank() || !isValidDriverPhone(phone)) {
                 return ResponseEntity.badRequest().body(Map.of(
-                        "status", "error",
-                        "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
+                    "status", "error",
+                    "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
                 ));
             }
             // Passenger -> Driver: Must fulfill Personal Info, Vehicle & Security, and Documents
@@ -492,21 +492,21 @@ public class ModuleAdminController {
 
             // Direct SQL update to cleanly switch SINGLE_TABLE discriminator and role, updating phone as well
             jdbcTemplate.update(
-                    "UPDATE users SET dtype = 'DRIVER', role = 'DRIVER', nic = ?, license_number = ?, phone = ?, verification_status = 'APPROVED', updated_at = GETDATE() WHERE id = ?",
-                    nic, license, phone, id
+                "UPDATE users SET dtype = 'DRIVER', role = 'DRIVER', nic = ?, license_number = ?, phone = ?, verification_status = 'APPROVED', updated_at = GETDATE() WHERE id = ?",
+                nic, license, phone, id
             );
 
             // Create or update associated Vehicle via JDBC to avoid JPA ClassCastException due to L1 cache holding a Passenger entity
             int vehicleCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM vehicles WHERE driver_id = ?", Integer.class, id);
             if (vehicleCount > 0) {
                 jdbcTemplate.update(
-                        "UPDATE vehicles SET vehicle_type = ?, number_plate = ?, make = ?, model = ?, color = ?, year_of_manufacture = ? WHERE driver_id = ?",
-                        vType, plate, make, model, color, year, id
+                    "UPDATE vehicles SET vehicle_type = ?, number_plate = ?, make = ?, model = ?, color = ?, year_of_manufacture = ? WHERE driver_id = ?",
+                    vType, plate, make, model, color, year, id
                 );
             } else {
                 jdbcTemplate.update(
-                        "INSERT INTO vehicles (driver_id, vehicle_type, number_plate, make, model, color, year_of_manufacture, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, GETDATE())",
-                        id, vType, plate, make, model, color, year
+                    "INSERT INTO vehicles (driver_id, vehicle_type, number_plate, make, model, color, year_of_manufacture, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, GETDATE())",
+                    id, vType, plate, make, model, color, year
                 );
             }
 
@@ -516,31 +516,31 @@ public class ModuleAdminController {
                 int docCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM driver_documents WHERE driver_id = ? AND doc_type = ?", Integer.class, id, dt);
                 if (docCount == 0) {
                     jdbcTemplate.update(
-                            "INSERT INTO driver_documents (driver_id, doc_type, original_filename, file_path, file_size_bytes, content_type, status, reviewer_note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'APPROVED', 'Verified and approved during role promotion by User Admin.', GETDATE(), GETDATE())",
-                            id, dt, dt + "_" + user.getLastName().toLowerCase() + ".pdf", "uploads/documents/driver-" + id + "/" + dt + ".pdf", 1048576L, "application/pdf"
+                        "INSERT INTO driver_documents (driver_id, doc_type, original_filename, file_path, file_size_bytes, content_type, status, reviewer_note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'APPROVED', 'Verified and approved during role promotion by User Admin.', GETDATE(), GETDATE())",
+                        id, dt, dt + "_" + user.getLastName().toLowerCase() + ".pdf", "uploads/documents/driver-" + id + "/" + dt + ".pdf", 1048576L, "application/pdf"
                     );
                 }
             }
 
             logAdminAction("PROMOTE_TO_DRIVER", "Upgraded passenger " + user.getEmail() + " to approved DRIVER with vehicle " + plate, id, "USER");
             return ResponseEntity.ok(Map.of(
-                    "status", "ok",
-                    "message", "User " + user.getEmail() + " successfully upgraded to Driver with vehicle " + plate
+                "status", "ok", 
+                "message", "User " + user.getEmail() + " successfully upgraded to Driver with vehicle " + plate
             ));
 
         } else if (targetRole == UserRole.PASSENGER) {
             // Driver -> Passenger: Immediate conversion
             jdbcTemplate.update(
-                    "UPDATE users SET dtype = 'PASSENGER', role = 'PASSENGER', is_online = 0, updated_at = GETDATE() WHERE id = ?",
-                    id
+                "UPDATE users SET dtype = 'PASSENGER', role = 'PASSENGER', is_online = 0, updated_at = GETDATE() WHERE id = ?",
+                id
             );
             try {
                 jdbcTemplate.update("DELETE FROM vehicles WHERE driver_id = ?", id);
             } catch (Exception ignored) {}
             logAdminAction("DEMOTE_TO_PASSENGER", "Switched driver " + user.getEmail() + " to standard PASSENGER immediately", id, "USER");
             return ResponseEntity.ok(Map.of(
-                    "status", "ok",
-                    "message", "Driver " + user.getEmail() + " successfully changed to standard Passenger."
+                "status", "ok", 
+                "message", "Driver " + user.getEmail() + " successfully changed to standard Passenger."
             ));
         } else {
             return ResponseEntity.badRequest().body(Map.of("status", "error", "message", "Unsupported target role: " + targetRole));
@@ -572,16 +572,16 @@ public class ModuleAdminController {
         String dropoff = (String) data.getOrDefault("dropoffAddress", "Nugegoda Junction");
         trip.setPickupAddress(pickup);
         trip.setDropoffAddress(dropoff);
-
+        
         trip.setPickupLat(6.9271); trip.setPickupLng(79.8612);
         trip.setDropoffLat(6.8649); trip.setDropoffLng(79.8997);
-
+        
         if (data.containsKey("rideType") && data.get("rideType") != null && !data.get("rideType").toString().isBlank()) {
             trip.setRideType(data.get("rideType").toString().toLowerCase());
         } else {
             trip.setRideType("standard");
         }
-
+        
         if (data.containsKey("distanceKm") && data.get("distanceKm") != null) {
             try {
                 trip.setDistanceKm(((Number) data.get("distanceKm")).doubleValue());
@@ -614,7 +614,7 @@ public class ModuleAdminController {
         trip.setPlatformCommission(Math.round(estFare * 0.15 * 100.0) / 100.0);
         trip.setDriverNet(Math.round(estFare * 0.85 * 100.0) / 100.0);
         Trip saved = tripDAO.save(trip);
-
+        
         logAdminAction("CREATE_BOOKING", "Created new trip manually from " + trip.getPickupAddress(), saved.getId(), "TRIP");
         return ResponseEntity.ok(Map.of("status", "ok", "id", saved.getId()));
     }
@@ -673,17 +673,17 @@ public class ModuleAdminController {
     @GetMapping("/bookings")
     public ResponseEntity<List<Map<String, Object>>> getAllBookings() {
         List<Map<String, Object>> result = tripDAO.findAll().stream()
-                .sorted((a, b) -> Long.compare(b.getId() != null ? b.getId() : 0, a.getId() != null ? a.getId() : 0))
-                .map(this::mapTripToBookingDetails)
-                .toList();
+            .sorted((a, b) -> Long.compare(b.getId() != null ? b.getId() : 0, a.getId() != null ? a.getId() : 0))
+            .map(this::mapTripToBookingDetails)
+            .toList();
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/bookings/{id}")
     public ResponseEntity<Map<String, Object>> getBooking(@PathVariable Long id) {
         return tripDAO.findById(id)
-                .map(t -> ResponseEntity.ok(mapTripToBookingDetails(t)))
-                .orElse(ResponseEntity.notFound().build());
+            .map(t -> ResponseEntity.ok(mapTripToBookingDetails(t)))
+            .orElse(ResponseEntity.notFound().build());
     }
 
     /**
@@ -700,45 +700,45 @@ public class ModuleAdminController {
 
         long activeCount = allTrips.stream().filter(t -> {
             TripStatus s = t.getStatus();
-            return s == TripStatus.REQUESTED || s == TripStatus.ACCEPTED ||
-                    s == TripStatus.EN_ROUTE || s == TripStatus.ARRIVED ||
-                    s == TripStatus.IN_PROGRESS || s == TripStatus.ACTIVE;
+            return s == TripStatus.REQUESTED || s == TripStatus.ACCEPTED || 
+                   s == TripStatus.EN_ROUTE || s == TripStatus.ARRIVED || 
+                   s == TripStatus.IN_PROGRESS || s == TripStatus.ACTIVE;
         }).count();
 
         long completedCount = allTrips.stream().filter(t -> t.getStatus() == TripStatus.COMPLETED).count();
         long cancelledCount = allTrips.stream().filter(t -> t.getStatus() == TripStatus.CANCELLED).count();
 
         double totalRevenue = allTrips.stream()
-                .mapToDouble(t -> t.getTotalFare() != null ? t.getTotalFare() : 0.0)
-                .sum();
+            .mapToDouble(t -> t.getTotalFare() != null ? t.getTotalFare() : 0.0)
+            .sum();
 
         double totalDistance = allTrips.stream()
-                .mapToDouble(t -> t.getDistanceKm() != null ? t.getDistanceKm() : 0.0)
-                .sum();
+            .mapToDouble(t -> t.getDistanceKm() != null ? t.getDistanceKm() : 0.0)
+            .sum();
 
         double avgDistance = totalTrips > 0 ? (totalDistance / totalTrips) : 0.0;
         double avgFare = totalTrips > 0 ? (totalRevenue / totalTrips) : 0.0;
 
         // Group by status
         Map<String, Long> byStatus = allTrips.stream()
-                .collect(java.util.stream.Collectors.groupingBy(
-                        t -> t.getStatus() != null ? t.getStatus().name() : "UNKNOWN",
-                        java.util.stream.Collectors.counting()
-                ));
+            .collect(java.util.stream.Collectors.groupingBy(
+                t -> t.getStatus() != null ? t.getStatus().name() : "UNKNOWN",
+                java.util.stream.Collectors.counting()
+            ));
 
         // Group by ride type (Query 2.3)
         Map<String, List<Trip>> tripsByRideType = allTrips.stream()
-                .collect(java.util.stream.Collectors.groupingBy(
-                        t -> {
-                            String rt = t.getRideType();
-                            if (rt == null || rt.isBlank()) return "standard";
-                            String lower = rt.toLowerCase().trim();
-                            if ("car".equals(lower)) return "standard";
-                            if ("van".equals(lower)) return "xl";
-                            if ("bike".equals(lower)) return "moto";
-                            return lower;
-                        }
-                ));
+            .collect(java.util.stream.Collectors.groupingBy(
+                t -> {
+                    String rt = t.getRideType();
+                    if (rt == null || rt.isBlank()) return "standard";
+                    String lower = rt.toLowerCase().trim();
+                    if ("car".equals(lower)) return "standard";
+                    if ("van".equals(lower)) return "xl";
+                    if ("bike".equals(lower)) return "moto";
+                    return lower;
+                }
+            ));
 
         List<Map<String, Object>> byRideTypeList = new java.util.ArrayList<>();
         String[] standardRideTypes = new String[] { "standard", "xl", "moto", "tuk" };
@@ -761,21 +761,21 @@ public class ModuleAdminController {
 
         // Active ongoing trips (Query 2.2)
         List<Map<String, Object>> activeTripsList = allTrips.stream()
-                .filter(t -> {
-                    TripStatus s = t.getStatus();
-                    return s == TripStatus.REQUESTED || s == TripStatus.ACCEPTED ||
-                            s == TripStatus.EN_ROUTE || s == TripStatus.ARRIVED ||
-                            s == TripStatus.IN_PROGRESS || s == TripStatus.ACTIVE;
-                })
-                .sorted((a, b) -> Long.compare(b.getId() != null ? b.getId() : 0, a.getId() != null ? a.getId() : 0))
-                .map(this::mapTripToBookingDetails)
-                .toList();
+            .filter(t -> {
+                TripStatus s = t.getStatus();
+                return s == TripStatus.REQUESTED || s == TripStatus.ACCEPTED || 
+                       s == TripStatus.EN_ROUTE || s == TripStatus.ARRIVED || 
+                       s == TripStatus.IN_PROGRESS || s == TripStatus.ACTIVE;
+            })
+            .sorted((a, b) -> Long.compare(b.getId() != null ? b.getId() : 0, a.getId() != null ? a.getId() : 0))
+            .map(this::mapTripToBookingDetails)
+            .toList();
 
         // Recent trips (Query 2.1)
         List<Map<String, Object>> recentTripsList = allTrips.stream()
-                .sorted((a, b) -> Long.compare(b.getId() != null ? b.getId() : 0, a.getId() != null ? a.getId() : 0))
-                .map(this::mapTripToBookingDetails)
-                .toList();
+            .sorted((a, b) -> Long.compare(b.getId() != null ? b.getId() : 0, a.getId() != null ? a.getId() : 0))
+            .map(this::mapTripToBookingDetails)
+            .toList();
 
         Map<String, Object> resp = new java.util.HashMap<>();
         resp.put("totalBookings", totalTrips);
@@ -799,11 +799,11 @@ public class ModuleAdminController {
 
         if (updates.containsKey("status") && updates.get("status") != null) {
             TripStatus newStatus = TripStatus.fromString(updates.get("status").toString());
-
+            
             if (trip.getStatus() == TripStatus.REQUESTED && newStatus == TripStatus.COMPLETED) {
                 return ResponseEntity.badRequest().body(Map.of("error", "Invalid state transition: A REQUESTED trip must be IN_PROGRESS before it can be COMPLETED."));
             }
-
+            
             trip.setStatus(newStatus);
         }
         if (updates.containsKey("pickupAddress"))  trip.setPickupAddress((String) updates.get("pickupAddress"));
@@ -825,7 +825,7 @@ public class ModuleAdminController {
         Trip trip = tripDAO.findById(id).orElseThrow(() -> new IllegalArgumentException("Trip not found: " + id));
         trip.setStatus(TripStatus.CANCELLED);
         tripDAO.save(trip);
-
+        
         logAdminAction("CANCEL_BOOKING", "Cancelled booking ID " + id, id, "TRIP");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Trip " + id + " cancelled."));
     }
@@ -833,12 +833,12 @@ public class ModuleAdminController {
     @DeleteMapping("/bookings/{id}/force")
     public ResponseEntity<Map<String, String>> forceDeleteBooking(@PathVariable Long id) {
         Trip trip = tripDAO.findById(id).orElseThrow(() -> new IllegalArgumentException("Trip not found: " + id));
-
+        
         // Remove associated payments to avoid foreign key constraints
         paymentDAO.findByTripId(id).ifPresent(paymentDAO::delete);
-
+        
         tripDAO.delete(trip);
-
+        
         logAdminAction("DELETE_BOOKING", "Permanently deleted booking ID " + id, id, "TRIP");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Trip " + id + " permanently deleted."));
     }
@@ -847,22 +847,59 @@ public class ModuleAdminController {
     //  🚗 DRIVER TRIP MANAGEMENT & VERIFICATION
     // ═══════════════════════════════════════════════════════════════════════════
 
+    private void requireDriverAdminOrSuperAdmin() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User admin = userDAO.findByEmail(email).orElse(null);
+        if (admin == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Admin user not found");
+        }
+        String adminRole = admin.getAdminRole();
+        if (adminRole != null && !adminRole.equalsIgnoreCase("SUPER_ADMIN") && !adminRole.equalsIgnoreCase("DRIVER_MGMT")) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                "Only SUPER_ADMIN and DRIVER_MGMT admins can access driver trip history"
+            );
+        }
+    }
+
     @GetMapping("/driver-trips")
-    public ResponseEntity<List<Map<String, Object>>> getAllDriverTrips() {
-        List<Map<String, Object>> result = tripDAO.findAll().stream().map(t -> {
-            Map<String, Object> map = new java.util.HashMap<>();
+    public ResponseEntity<List<Map<String, Object>>> getAllDriverTrips(
+            @RequestParam(required = false) Long driverId
+    ) {
+        requireDriverAdminOrSuperAdmin();
+        List<Trip> trips = (driverId != null)
+                ? tripDAO.findByDriverIdOrderByCreatedAtDesc(driverId)
+                : tripDAO.findAllByOrderByCreatedAtDesc();
+
+        List<Map<String, Object>> result = trips.stream().map(t -> {
+            Map<String, Object> map = new java.util.LinkedHashMap<>();
             map.put("id", t.getId());
             map.put("status", t.getStatus().name());
-            map.put("pickupAddress", t.getPickupAddress() != null ? t.getPickupAddress() : "Colombo Fort, Lotus Road");
-            map.put("dropoffAddress", t.getDropoffAddress() != null ? t.getDropoffAddress() : "Galle Face Green, Colombo");
+            map.put("pickupAddress", t.getPickupAddress() != null ? t.getPickupAddress() : "N/A");
+            map.put("dropoffAddress", t.getDropoffAddress() != null ? t.getDropoffAddress() : "N/A");
+            double fareVal = t.getTotalFare() != null ? t.getTotalFare() : 0.0;
+            double commission = t.getPlatformCommission() != null ? t.getPlatformCommission() : 0.0;
+            map.put("totalFare", fareVal);
+            map.put("platformCommission", commission);
+            map.put("driverEarnings", Math.max(0.0, fareVal - commission));
+            map.put("distanceKm", t.getDistanceKm() != null ? Math.round(t.getDistanceKm() * 10.0) / 10.0 : 0.0);
+            map.put("paymentMethod", t.getPaymentMethod() != null ? t.getPaymentMethod() : "CASH");
+            map.put("date", t.getCreatedAt() != null ? t.getCreatedAt().toLocalDate().toString() : "");
+            map.put("time", t.getCreatedAt() != null ? t.getCreatedAt().toLocalTime().toString().substring(0, 5) : "");
+            map.put("createdAt", t.getCreatedAt() != null ? t.getCreatedAt().toString() : "");
+            map.put("completedAt", t.getCompletedAt() != null ? t.getCompletedAt().toString() : "");
             if (t.getDriver() != null) {
-                map.put("driver", Map.of(
-                        "id", t.getDriver().getId(),
-                        "firstName", t.getDriver().getFirstName(),
-                        "lastName", t.getDriver().getLastName()
-                ));
+                map.put("driver", buildDriverDossierMap(t.getDriver()));
             } else {
                 map.put("driver", null);
+            }
+            if (t.getPassenger() != null) {
+                map.put("passenger", Map.of(
+                    "id", t.getPassenger().getId(),
+                    "firstName", t.getPassenger().getFirstName(),
+                    "lastName", t.getPassenger().getLastName()
+                ));
+            } else {
+                map.put("passenger", null);
             }
             return map;
         }).toList();
@@ -877,9 +914,9 @@ public class ModuleAdminController {
             map.put("status", t.getStatus().name());
             if (t.getDriver() != null) {
                 map.put("driver", Map.of(
-                        "id", t.getDriver().getId(),
-                        "firstName", t.getDriver().getFirstName(),
-                        "lastName", t.getDriver().getLastName()
+                    "id", t.getDriver().getId(),
+                    "firstName", t.getDriver().getFirstName(),
+                    "lastName", t.getDriver().getLastName()
                 ));
             } else {
                 map.put("driver", null);
@@ -888,18 +925,48 @@ public class ModuleAdminController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    private Map<String, Object> buildDriverDossierMap(Driver d) {
+        Map<String, Object> map = new java.util.LinkedHashMap<>();
+        map.put("id", d.getId());
+        map.put("firstName", d.getFirstName());
+        map.put("lastName", d.getLastName());
+        map.put("email", d.getEmail() != null ? d.getEmail() : "");
+        map.put("phone", d.getPhone() != null ? d.getPhone() : "");
+        map.put("active", d.isActive());
+        map.put("nic", d.getNic() != null ? d.getNic() : "");
+        map.put("licenseNumber", d.getLicenseNumber() != null ? d.getLicenseNumber() : "");
+        map.put("verificationStatus", d.getVerificationStatus() != null ? d.getVerificationStatus().name() : "APPROVED");
+
+        vehicleDAO.findByDriverId(d.getId()).ifPresentOrElse(v -> {
+            Map<String, Object> vMap = new java.util.LinkedHashMap<>();
+            vMap.put("type", v.getVehicleType() != null ? v.getVehicleType() : "");
+            vMap.put("plate", v.getNumberPlate() != null ? v.getNumberPlate() : "");
+            vMap.put("make", v.getMake() != null ? v.getMake() : "");
+            vMap.put("model", v.getModel() != null ? v.getModel() : "");
+            vMap.put("year", v.getYearOfManufacture());
+            vMap.put("color", v.getColor() != null ? v.getColor() : "");
+            map.put("vehicle", vMap);
+        }, () -> map.put("vehicle", null));
+
+        List<Map<String, Object>> docList = driverDocumentDAO.findByDriverId(d.getId()).stream().map(doc -> {
+            Map<String, Object> dm = new java.util.LinkedHashMap<>();
+            dm.put("id", doc.getId());
+            dm.put("docType", doc.getDocType() != null ? doc.getDocType() : "");
+            dm.put("originalFilename", doc.getOriginalFilename() != null ? doc.getOriginalFilename() : "");
+            dm.put("filePath", doc.getFilePath() != null ? doc.getFilePath() : "");
+            dm.put("status", doc.getStatus() != null ? doc.getStatus().name() : "PENDING");
+            dm.put("reviewerNote", doc.getReviewerNote() != null ? doc.getReviewerNote() : "");
+            return dm;
+        }).toList();
+        map.put("documents", docList);
+        return map;
+    }
+
     @GetMapping("/drivers")
     public ResponseEntity<List<Map<String, Object>>> getAllDrivers() {
-        List<Map<String, Object>> result = driverDAO.findAll().stream().map(d -> {
-            Map<String, Object> map = new java.util.HashMap<>();
-            map.put("id", d.getId());
-            map.put("firstName", d.getFirstName());
-            map.put("lastName", d.getLastName());
-            map.put("email", d.getEmail());
-            map.put("phone", d.getPhone() != null ? d.getPhone() : "");
-            map.put("active", d.isActive());
-            return map;
-        }).toList();
+        List<Map<String, Object>> result = driverDAO.findAll().stream()
+                .map(this::buildDriverDossierMap)
+                .toList();
         return ResponseEntity.ok(result);
     }
     @PostMapping("/drivers")
@@ -907,22 +974,22 @@ public class ModuleAdminController {
         String email = data.containsKey("email") && data.get("email") != null ? ((String) data.get("email")).trim().toLowerCase() : "";
         if (email.isEmpty() || !isValidEmail(email)) {
             return ResponseEntity.badRequest().body(Map.of(
-                    "status", "error",
-                    "message", "Email must be a valid email address containing the '@' symbol (e.g. driver@streetify.lk)."
+                "status", "error",
+                "message", "Email must be a valid email address containing the '@' symbol (e.g. driver@streetify.lk)."
             ));
         }
         if (userDAO.existsByEmail(email)) {
             return ResponseEntity.badRequest().body(Map.of(
-                    "status", "error",
-                    "message", "Email '" + email + "' is already registered."
+                "status", "error",
+                "message", "Email '" + email + "' is already registered."
             ));
         }
 
         String phone = (String) data.get("phone");
         if (phone == null || phone.isBlank() || !isValidDriverPhone(phone)) {
             return ResponseEntity.badRequest().body(Map.of(
-                    "status", "error",
-                    "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
+                "status", "error",
+                "message", "Driver phone number must be either '+94' followed by 9 digits (e.g. +94771234567) or '0' followed by 9 digits (e.g. 0771234567)."
             ));
         }
 
@@ -931,21 +998,21 @@ public class ModuleAdminController {
         if (data.containsKey("lastName"))  d.setLastName((String) data.get("lastName"));
         d.setEmail(email);
         d.setPhone(phone);
-
+        
         String nicVal = data.containsKey("nicStr") ? (String) data.get("nicStr") : (String) data.get("nic");
         if (nicVal != null && !nicVal.isEmpty()) d.setNic(nicVal);
         String licVal = data.containsKey("licenseStr") ? (String) data.get("licenseStr") : (String) data.get("licenseNumber");
         if (licVal != null && !licVal.isEmpty()) d.setLicenseNumber(licVal);
-
+        
         String rawPassword = data.containsKey("password") && data.get("password") != null && !((String) data.get("password")).isBlank()
-                ? ((String) data.get("password")).trim()
-                : "1111";
+            ? ((String) data.get("password")).trim()
+            : "1111";
         d.setPasswordHash(passwordEncoder.encode(rawPassword));
         d.setPlainPassword(rawPassword);
         d.setRole(UserRole.DRIVER);
         d.setActive(true);
         d.setVerificationStatus(DriverVerificationStatus.APPROVED);
-
+        
         // Handle Vehicle & Security
         Vehicle vehicle = new Vehicle();
         vehicle.setDriver(d);
@@ -953,7 +1020,7 @@ public class ModuleAdminController {
         vehicle.setMake(data.containsKey("make") ? (String) data.get("make") : "Toyota");
         vehicle.setModel(data.containsKey("model") ? (String) data.get("model") : "Prius");
         vehicle.setNumberPlate(data.containsKey("numberPlate") ? (String) data.get("numberPlate") : "CBA-1234");
-
+        
         Object yearObj = data.get("year");
         if (yearObj != null) {
             if (yearObj instanceof Number) {
@@ -964,12 +1031,12 @@ public class ModuleAdminController {
         } else {
             vehicle.setYearOfManufacture(2015);
         }
-
+        
         vehicle.setColor(data.containsKey("color") ? (String) data.get("color") : "White");
         d.setVehicle(vehicle);
-
+        
         Driver saved = driverDAO.save(d);
-
+        
         // Handle Documents
         if (data.containsKey("nicFile") && data.get("nicFile") instanceof Map) {
             @SuppressWarnings("unchecked")
@@ -983,7 +1050,7 @@ public class ModuleAdminController {
                 if (!dir.exists()) dir.mkdirs();
                 String filePath = "uploads/documents/" + saved.getId() + "/nic_" + System.currentTimeMillis() + "_" + originalName;
                 java.nio.file.Files.write(java.nio.file.Paths.get(filePath), decoded);
-
+                
                 com.streetify.entity.DriverDocument nicDoc = new com.streetify.entity.DriverDocument();
                 nicDoc.setDriver(saved);
                 nicDoc.setDocType("nic");
@@ -1010,7 +1077,7 @@ public class ModuleAdminController {
             nicDoc.setReviewedAt(java.time.LocalDateTime.now());
             driverDocumentDAO.save(nicDoc);
         }
-
+        
         if (data.containsKey("licenseFile") && data.get("licenseFile") instanceof Map) {
             @SuppressWarnings("unchecked")
             Map<String, Object> fileData = (Map<String, Object>) data.get("licenseFile");
@@ -1023,7 +1090,7 @@ public class ModuleAdminController {
                 if (!dir.exists()) dir.mkdirs();
                 String filePath = "uploads/documents/" + saved.getId() + "/license_" + System.currentTimeMillis() + "_" + originalName;
                 java.nio.file.Files.write(java.nio.file.Paths.get(filePath), decoded);
-
+                
                 com.streetify.entity.DriverDocument licDoc = new com.streetify.entity.DriverDocument();
                 licDoc.setDriver(saved);
                 licDoc.setDocType("license");
@@ -1050,7 +1117,7 @@ public class ModuleAdminController {
             licDoc.setReviewedAt(java.time.LocalDateTime.now());
             driverDocumentDAO.save(licDoc);
         }
-
+        
         logAdminAction("CREATE_DRIVER", "Created new driver: " + saved.getEmail(), saved.getId(), "USER");
         return ResponseEntity.ok(Map.of("status", "ok", "id", saved.getId()));
     }
@@ -1064,11 +1131,22 @@ public class ModuleAdminController {
         trip.setDropoffLat(6.8649); trip.setDropoffLng(79.8997);
         if (data.containsKey("pickupAddress")) trip.setPickupAddress((String) data.get("pickupAddress"));
         else trip.setPickupAddress("Dummy Pickup Address");
-
+        
         if (data.containsKey("dropoffAddress")) trip.setDropoffAddress((String) data.get("dropoffAddress"));
         else trip.setDropoffAddress("Dummy Dropoff Address");
 
-        trip.setRideType("CAR");
+        trip.setRideType("standard");
+        trip.setDistanceKm(7.8);
+        trip.setBaseFare(200.0);
+        trip.setPerKmRate(33.0);
+        trip.setPlatformFee(4.0);
+        double totalFare = data.containsKey("totalFare") && data.get("totalFare") != null
+                ? ((Number) data.get("totalFare")).doubleValue()
+                : 461.0;
+        trip.setTotalFare(totalFare);
+        trip.setPlatformCommission(Math.round(totalFare * 0.15 * 100.0) / 100.0);
+        trip.setDriverNet(Math.round(totalFare * 0.85 * 100.0) / 100.0);
+        trip.setPaymentMethod("CASH");
         trip.setStatus(TripStatus.REQUESTED);
 
         if (data.containsKey("driverId") && data.get("driverId") != null) {
@@ -1138,7 +1216,7 @@ public class ModuleAdminController {
     public ResponseEntity<Map<String, String>> deleteDriverTrip(@PathVariable Long id) {
         Trip trip = tripDAO.findById(id).orElseThrow(() -> new IllegalArgumentException("Trip not found: " + id));
         tripDAO.delete(trip);
-
+        
         logAdminAction("DELETE_DRIVER_TRIP", "Deleted driver trip ID " + id, id, "TRIP");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Trip " + id + " deleted"));
     }
@@ -1152,7 +1230,7 @@ public class ModuleAdminController {
         if (data.containsKey("nic")) driver.setNic((String) data.get("nic"));
         if (data.containsKey("license")) driver.setLicenseNumber((String) data.get("license"));
         driverDAO.save(driver);
-
+        
         logAdminAction("ADD_PENDING_VERIFICATION", "Set driver ID " + driverId + " to pending verification", driverId, "USER");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Driver set to pending verification."));
     }
@@ -1160,44 +1238,44 @@ public class ModuleAdminController {
     @GetMapping("/driver-docs")
     public ResponseEntity<List<Map<String, Object>>> getPendingDriverDocs() {
         List<Map<String, Object>> result = driverDAO.findByVerificationStatus(DriverVerificationStatus.PENDING_VERIFICATION)
-                .stream().map(d -> {
-                    Map<String, Object> map = new java.util.HashMap<>();
-                    map.put("id", d.getId());
-                    map.put("firstName", d.getFirstName());
-                    map.put("lastName", d.getLastName());
-                    map.put("email", d.getEmail());
-                    map.put("phone", d.getPhone());
-                    map.put("nic", d.getNic() != null ? d.getNic() : "");
-                    map.put("licenseNumber", d.getLicenseNumber() != null ? d.getLicenseNumber() : "");
-                    if (d.getVehicle() != null) {
-                        Map<String, Object> vMap = new java.util.HashMap<>();
-                        vMap.put("make", d.getVehicle().getMake());
-                        vMap.put("model", d.getVehicle().getModel());
-                        vMap.put("year", d.getVehicle().getYearOfManufacture());
-                        vMap.put("color", d.getVehicle().getColor());
-                        vMap.put("plate", d.getVehicle().getNumberPlate());
-                        vMap.put("type", d.getVehicle().getVehicleType());
-                        map.put("vehicle", vMap);
-                    } else {
-                        map.put("vehicle", null);
-                    }
+            .stream().map(d -> {
+                Map<String, Object> map = new java.util.HashMap<>();
+                map.put("id", d.getId());
+                map.put("firstName", d.getFirstName());
+                map.put("lastName", d.getLastName());
+                map.put("email", d.getEmail());
+                map.put("phone", d.getPhone());
+                map.put("nic", d.getNic() != null ? d.getNic() : "");
+                map.put("licenseNumber", d.getLicenseNumber() != null ? d.getLicenseNumber() : "");
+                if (d.getVehicle() != null) {
+                    Map<String, Object> vMap = new java.util.HashMap<>();
+                    vMap.put("make", d.getVehicle().getMake());
+                    vMap.put("model", d.getVehicle().getModel());
+                    vMap.put("year", d.getVehicle().getYearOfManufacture());
+                    vMap.put("color", d.getVehicle().getColor());
+                    vMap.put("plate", d.getVehicle().getNumberPlate());
+                    vMap.put("type", d.getVehicle().getVehicleType());
+                    map.put("vehicle", vMap);
+                } else {
+                    map.put("vehicle", null);
+                }
 
-                    // Attach verification documents from driver_documents table
-                    List<Map<String, Object>> docList = driverDocumentDAO.findByDriverId(d.getId()).stream().map(doc -> {
-                        Map<String, Object> dm = new java.util.HashMap<>();
-                        dm.put("id", doc.getId());
-                        dm.put("docType", doc.getDocType());
-                        dm.put("originalFilename", doc.getOriginalFilename());
-                        dm.put("filePath", doc.getFilePath());
-                        dm.put("status", doc.getStatus().name());
-                        dm.put("reviewerNote", doc.getReviewerNote());
-                        dm.put("uploadedAt", doc.getUploadedAt());
-                        return dm;
-                    }).toList();
-                    map.put("documents", docList);
-
-                    return map;
+                // Attach verification documents from driver_documents table
+                List<Map<String, Object>> docList = driverDocumentDAO.findByDriverId(d.getId()).stream().map(doc -> {
+                    Map<String, Object> dm = new java.util.HashMap<>();
+                    dm.put("id", doc.getId());
+                    dm.put("docType", doc.getDocType());
+                    dm.put("originalFilename", doc.getOriginalFilename());
+                    dm.put("filePath", doc.getFilePath());
+                    dm.put("status", doc.getStatus().name());
+                    dm.put("reviewerNote", doc.getReviewerNote());
+                    dm.put("uploadedAt", doc.getUploadedAt());
+                    return dm;
                 }).toList();
+                map.put("documents", docList);
+
+                return map;
+            }).toList();
         return ResponseEntity.ok(result);
     }
 
@@ -1227,11 +1305,11 @@ public class ModuleAdminController {
     public ResponseEntity<Map<String, String>> verifyDriverDoc(@PathVariable Long id, @RequestBody Map<String, String> data) {
         Driver driver = driverDAO.findById(id).orElseThrow(() -> new IllegalArgumentException("Driver not found: " + id));
         String action = data.getOrDefault("action", "APPROVE");
-
+        
         if ("APPROVE".equalsIgnoreCase(action)) {
             driver.setVerificationStatus(DriverVerificationStatus.APPROVED);
             driver.setActive(true); // ACTIVATE driver upon admin approval
-
+            
             // Update all submitted driver documents to APPROVED
             List<DriverDocument> docs = driverDocumentDAO.findByDriverId(id);
             for (DriverDocument doc : docs) {
@@ -1244,7 +1322,7 @@ public class ModuleAdminController {
         } else {
             driver.setVerificationStatus(DriverVerificationStatus.REJECTED);
             driver.setActive(false);
-
+            
             // Update submitted driver documents to REJECTED
             List<DriverDocument> docs = driverDocumentDAO.findByDriverId(id);
             for (DriverDocument doc : docs) {
@@ -1255,7 +1333,7 @@ public class ModuleAdminController {
             }
             logAdminAction("REJECT_DRIVER", "Rejected verification for Driver ID " + id, id, "USER");
         }
-
+        
         driverDAO.save(driver);
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Driver verification updated to " + driver.getVerificationStatus()));
     }
@@ -1271,14 +1349,14 @@ public class ModuleAdminController {
             Long tripId = ((Number) data.get("tripId")).longValue();
             t = tripDAO.findById(tripId).orElse(null);
         }
-
+        
         if (t == null) {
             // Fallback to the first available trip that DOES NOT already have a payment
             List<Long> usedTripIds = paymentDAO.findAll().stream().map(payment -> payment.getTrip().getId()).toList();
             t = tripDAO.findAll().stream()
-                    .filter(trip -> !usedTripIds.contains(trip.getId()))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("All existing trips already have payments! Please create a new Trip first before adding a payment."));
+                .filter(trip -> !usedTripIds.contains(trip.getId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("All existing trips already have payments! Please create a new Trip first before adding a payment."));
         }
 
         Payment p = new Payment();
@@ -1289,7 +1367,7 @@ public class ModuleAdminController {
         Double gross = 0.0;
         if (data.containsKey("grossAmount")) gross = ((Number) data.get("grossAmount")).doubleValue();
         p.setGrossAmount(gross);
-
+        
         Double commission = gross * 0.1;
         if (data.containsKey("platformCommission")) {
             commission = ((Number) data.get("platformCommission")).doubleValue();
@@ -1297,24 +1375,24 @@ public class ModuleAdminController {
         if (commission > gross) {
             return ResponseEntity.badRequest().body(Map.of("error", "Platform commission cannot exceed gross amount"));
         }
-
+        
         p.setPlatformCommission(commission);
         p.setDriverNet(gross - commission);
 
         if (data.containsKey("paymentMethod")) p.setPaymentMethod((String) data.get("paymentMethod"));
         else p.setPaymentMethod("CASH");
-
+        
         p.setStatus(PaymentStatus.SUCCESS);
         p.setProcessedAt(java.time.LocalDateTime.now());
         Payment saved = paymentDAO.save(p);
-
+        
         logAdminAction("CREATE_PAYMENT", "Created manual payment of LKR " + p.getGrossAmount(), saved.getId(), "PAYMENT");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Payment created."));
     }
 
     /**
      * Dedicated Financial Analytics Summary for Finance Manager (PAYMENT_MGMT - Daham)
-     * Aggregates GMV gross revenue, 15% platform commission, 85% driver net payouts,
+     * Aggregates GMV gross revenue, 15% platform commission, 85% driver net payouts, 
      * settlement rates, and payment gateway breakdowns.
      */
     @GetMapping("/payments/summary")
@@ -1327,29 +1405,29 @@ public class ModuleAdminController {
         long failedCount  = allPayments.stream().filter(p -> p.getStatus() == PaymentStatus.FAILED).count();
 
         double totalGrossRevenue = allPayments.stream()
-                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
-                .mapToDouble(p -> p.getGrossAmount() != null ? p.getGrossAmount() : 0.0)
-                .sum();
+            .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+            .mapToDouble(p -> p.getGrossAmount() != null ? p.getGrossAmount() : 0.0)
+            .sum();
 
         double totalCommission = allPayments.stream()
-                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
-                .mapToDouble(p -> p.getPlatformCommission() != null ? p.getPlatformCommission() : 0.0)
-                .sum();
+            .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+            .mapToDouble(p -> p.getPlatformCommission() != null ? p.getPlatformCommission() : 0.0)
+            .sum();
 
         double totalDriverNet = allPayments.stream()
-                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
-                .mapToDouble(p -> p.getDriverNet() != null ? p.getDriverNet() : 0.0)
-                .sum();
+            .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+            .mapToDouble(p -> p.getDriverNet() != null ? p.getDriverNet() : 0.0)
+            .sum();
 
         double avgFare = successCount > 0 ? (totalGrossRevenue / successCount) : 0.0;
         double successRate = totalPayments > 0 ? ((double) successCount / totalPayments * 100.0) : 100.0;
 
         // Group by payment method
         Map<String, List<Payment>> byMethodMap = allPayments.stream()
-                .collect(java.util.stream.Collectors.groupingBy(p -> {
-                    String m = p.getPaymentMethod();
-                    return m != null ? m.toUpperCase().trim() : "CASH";
-                }));
+            .collect(java.util.stream.Collectors.groupingBy(p -> {
+                String m = p.getPaymentMethod();
+                return m != null ? m.toUpperCase().trim() : "CASH";
+            }));
 
         List<Map<String, Object>> byMethodList = new java.util.ArrayList<>();
         for (Map.Entry<String, List<Payment>> entry : byMethodMap.entrySet()) {
@@ -1357,14 +1435,14 @@ public class ModuleAdminController {
             List<Payment> mList = entry.getValue();
             long count = mList.size();
             double methodGross = mList.stream()
-                    .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
-                    .mapToDouble(p -> p.getGrossAmount() != null ? p.getGrossAmount() : 0.0).sum();
+                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+                .mapToDouble(p -> p.getGrossAmount() != null ? p.getGrossAmount() : 0.0).sum();
             double methodCommission = mList.stream()
-                    .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
-                    .mapToDouble(p -> p.getPlatformCommission() != null ? p.getPlatformCommission() : 0.0).sum();
+                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+                .mapToDouble(p -> p.getPlatformCommission() != null ? p.getPlatformCommission() : 0.0).sum();
             double methodDriverNet = mList.stream()
-                    .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
-                    .mapToDouble(p -> p.getDriverNet() != null ? p.getDriverNet() : 0.0).sum();
+                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+                .mapToDouble(p -> p.getDriverNet() != null ? p.getDriverNet() : 0.0).sum();
 
             Map<String, Object> item = new java.util.HashMap<>();
             item.put("paymentMethod", method);
@@ -1395,16 +1473,16 @@ public class ModuleAdminController {
     public ResponseEntity<List<Map<String, Object>>> getAllPayments() {
         List<Payment> payments = paymentDAO.findAll();
         List<Map<String, Object>> result = payments.stream().map(p -> Map.<String, Object>of(
-                "id",                p.getId(),
-                "grossAmount",       p.getGrossAmount(),
-                "platformCommission",p.getPlatformCommission(),
-                "driverNet",         p.getDriverNet(),
-                "paymentMethod",     p.getPaymentMethod(),
-                "status",            p.getStatus().name(),
-                "processedAt",       p.getProcessedAt() != null ? p.getProcessedAt().toString() : "",
-                "createdAt",         p.getCreatedAt() != null ? p.getCreatedAt().toString() : "",
-                "tripId",            p.getTrip() != null ? p.getTrip().getId() : null,
-                "driverName",        p.getDriver() != null ? p.getDriver().getFirstName() + " " + p.getDriver().getLastName() : "Unknown"
+            "id",                p.getId(),
+            "grossAmount",       p.getGrossAmount(),
+            "platformCommission",p.getPlatformCommission(),
+            "driverNet",         p.getDriverNet(),
+            "paymentMethod",     p.getPaymentMethod(),
+            "status",            p.getStatus().name(),
+            "processedAt",       p.getProcessedAt() != null ? p.getProcessedAt().toString() : "",
+            "createdAt",         p.getCreatedAt() != null ? p.getCreatedAt().toString() : "",
+            "tripId",            p.getTrip() != null ? p.getTrip().getId() : null,
+            "driverName",        p.getDriver() != null ? p.getDriver().getFirstName() + " " + p.getDriver().getLastName() : "Unknown"
         )).toList();
         return ResponseEntity.ok(result);
     }
@@ -1414,14 +1492,14 @@ public class ModuleAdminController {
         Payment p = paymentDAO.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Payment not found: " + id));
         return ResponseEntity.ok(Map.<String, Object>of(
-                "id",                p.getId(),
-                "grossAmount",       p.getGrossAmount(),
-                "platformCommission",p.getPlatformCommission(),
-                "driverNet",         p.getDriverNet(),
-                "paymentMethod",     p.getPaymentMethod(),
-                "status",            p.getStatus().name(),
-                "processedAt",       p.getProcessedAt() != null ? p.getProcessedAt().toString() : "",
-                "tripId",            p.getTrip() != null ? p.getTrip().getId() : null
+            "id",                p.getId(),
+            "grossAmount",       p.getGrossAmount(),
+            "platformCommission",p.getPlatformCommission(),
+            "driverNet",         p.getDriverNet(),
+            "paymentMethod",     p.getPaymentMethod(),
+            "status",            p.getStatus().name(),
+            "processedAt",       p.getProcessedAt() != null ? p.getProcessedAt().toString() : "",
+            "tripId",            p.getTrip() != null ? p.getTrip().getId() : null
         ));
     }
 
@@ -1441,18 +1519,18 @@ public class ModuleAdminController {
         if (updates.containsKey("platformCommission")) {
             p.setPlatformCommission(((Number) updates.get("platformCommission")).doubleValue());
         }
-
+        
         if (p.getPlatformCommission() > p.getGrossAmount()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Platform commission cannot exceed gross amount"));
         }
-
+        
         if (updates.containsKey("driverNet")) {
             p.setDriverNet(((Number) updates.get("driverNet")).doubleValue());
         } else {
             p.setDriverNet(p.getGrossAmount() - p.getPlatformCommission());
         }
         paymentDAO.save(p);
-
+        
         logAdminAction("UPDATE_PAYMENT", "Updated payment ID " + id, id, "PAYMENT");
         return ResponseEntity.ok(Map.<String, Object>of("status", "ok", "message", "Payment " + id + " updated."));
     }
@@ -1496,14 +1574,14 @@ public class ModuleAdminController {
             Long tripId = ((Number) data.get("tripId")).longValue();
             t = tripDAO.findById(tripId).orElse(null);
         }
-
+        
         if (t == null) {
             // Fallback to a trip that does not already have a review
             List<Long> usedTripIds = reviewDAO.findAll().stream().map(r -> r.getTrip().getId()).toList();
             t = tripDAO.findAll().stream()
-                    .filter(trip -> !usedTripIds.contains(trip.getId()))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("All existing trips already have reviews! Please create a new Trip first."));
+                .filter(trip -> !usedTripIds.contains(trip.getId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("All existing trips already have reviews! Please create a new Trip first."));
         }
 
         Review r = new Review();
@@ -1514,9 +1592,9 @@ public class ModuleAdminController {
         if (data.containsKey("rating"))  r.setRating(Integer.valueOf(data.get("rating").toString()));
         else r.setRating(5); // fallback rating
         if (data.containsKey("comment")) r.setComment((String) data.get("comment"));
-
+        
         Review saved = reviewDAO.save(r);
-
+        
         logAdminAction("CREATE_REVIEW", "Created manual review rating " + r.getRating(), saved.getId(), "REVIEW");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Review created."));
     }
@@ -1524,12 +1602,14 @@ public class ModuleAdminController {
     @GetMapping("/reviews")
     public ResponseEntity<List<Map<String, Object>>> getAllReviews() {
         List<Review> reviews = reviewDAO.findAll();
-        List<Map<String, Object>> result = reviews.stream().map(r -> Map.<String, Object>of(
-                "id",          r.getId(),
-                "rating",      r.getRating(),
-                "comment",     r.getComment() != null ? r.getComment() : "",
-                "createdAt",   r.getCreatedAt() != null ? r.getCreatedAt().toString() : ""
-        )).toList();
+        List<Map<String, Object>> result = reviews.stream()
+                .sorted(java.util.Comparator.comparing(Review::getId).reversed())
+                .map(r -> Map.<String, Object>of(
+                    "id",          r.getId(),
+                    "rating",      r.getRating(),
+                    "comment",     r.getComment() != null ? r.getComment() : "",
+                    "createdAt",   r.getCreatedAt() != null ? r.getCreatedAt().toString() : ""
+                )).toList();
         return ResponseEntity.ok(result);
     }
 
@@ -1538,10 +1618,10 @@ public class ModuleAdminController {
         Review r = reviewDAO.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Review not found: " + id));
         return ResponseEntity.ok(Map.<String, Object>of(
-                "id",          r.getId(),
-                "rating",      r.getRating(),
-                "comment",     r.getComment() != null ? r.getComment() : "",
-                "createdAt",   r.getCreatedAt() != null ? r.getCreatedAt().toString() : ""
+            "id",          r.getId(),
+            "rating",      r.getRating(),
+            "comment",     r.getComment() != null ? r.getComment() : "",
+            "createdAt",   r.getCreatedAt() != null ? r.getCreatedAt().toString() : ""
         ));
     }
 
@@ -1551,7 +1631,7 @@ public class ModuleAdminController {
         if (updates.containsKey("rating"))  r.setRating((Integer) updates.get("rating"));
         if (updates.containsKey("comment")) r.setComment((String) updates.get("comment"));
         reviewDAO.save(r);
-
+        
         logAdminAction("UPDATE_REVIEW", "Updated review ID " + id, id, "REVIEW");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Review " + id + " updated."));
     }
@@ -1562,15 +1642,15 @@ public class ModuleAdminController {
             throw new IllegalArgumentException("Review not found: " + id);
         }
         reviewDAO.deleteById(id);
-
+        
         logAdminAction("DELETE_REVIEW", "Deleted review ID " + id, id, "REVIEW");
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Review " + id + " deleted."));
     }
-
+    
     // ═══════════════════════════════════════════════════════════════════════════════
     //  🛡️ SYSTEM CONTROL (SUPER ADMIN)
     // ═══════════════════════════════════════════════════════════════════════════════
-
+    
     @GetMapping("/audit")
     public ResponseEntity<List<AuditLog>> getAuditLogs() {
         return ResponseEntity.ok(adminGovernanceService.getRecentAuditLogs(100));
@@ -1584,13 +1664,13 @@ public class ModuleAdminController {
 
         String desc = data.containsKey("description") ? (String) data.get("description") : "Manual Audit Entry";
         String type = data.containsKey("actionType") ? (String) data.get("actionType") : "MANUAL_ENTRY";
-
+        
         AuditLog log = new AuditLog();
         log.setPerformedByStaffId(adminId);
         log.setPerformedByEmail(email);
         log.setActionType(type);
         log.setDescription(desc);
-
+        
         AuditLog saved = auditLogDAO.save(log);
         return ResponseEntity.ok(Map.of("status", "ok", "message", "Audit log " + saved.getId() + " created."));
     }
