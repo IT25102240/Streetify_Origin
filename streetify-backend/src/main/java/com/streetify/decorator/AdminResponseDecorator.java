@@ -5,7 +5,7 @@ package com.streetify.decorator;
  *
  * ─────────────────────────────────────────────────────────────────
  * Pattern   : Decorator (Structural)
- * Member    :   Mithun (IT25102193) — Review & Dispute Form
+ * Member    : Mithun (IT25102193) — Review & Dispute Form
  * Role      : Concrete Decorator 3 — adds admin resolution note
  * ─────────────────────────────────────────────────────────────────
  *
@@ -25,8 +25,8 @@ public class AdminResponseDecorator extends DisputeViewDecorator {
     private final double approvedRefundAmount;
 
     public AdminResponseDecorator(DisputeView wrappedView,
-                                  String adminNote,
-                                  double approvedRefundAmount) {
+                                   String adminNote,
+                                   double approvedRefundAmount) {
         super(wrappedView);
         this.adminNote             = adminNote != null ? adminNote : "No note provided";
         this.approvedRefundAmount  = approvedRefundAmount;

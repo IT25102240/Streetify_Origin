@@ -1,14 +1,14 @@
 package com.streetify.decorator;
 
-import com.streetify.entity.DisputeStatus;
 import com.streetify.entity.DisputeTicket;
+import com.streetify.entity.DisputeStatus;
 
 /**
  * DisputeDecoratorDemo — Client Code Demo (GoF Decorator Pattern)
  *
  * ─────────────────────────────────────────────────────────────────
  * Pattern   : Decorator (Structural)
- * Member    :   Mithun (IT25102193) — Review & Dispute Form
+ * Member    : Mithun (IT25102193) — Review & Dispute Form
  * Role      : Client Code — demonstrates the Decorator chain
  * ─────────────────────────────────────────────────────────────────
  *
