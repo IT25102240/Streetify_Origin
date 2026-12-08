@@ -1,3 +1,44 @@
-# Streetify_Origin
-**Streetify** is a Sri Lankan web-based transport system developed for urban people, similar to Uber. It enables passengers to book rides and process payments, allows drivers to manage trip requests, and provides comprehensive administrative tools for user management, customer support, and financial tracking.
-# streetify_Origin 
+# Streetify
+
+Streetify is a ride-hailing platform with a React/TypeScript frontend, Spring Boot backend, and SQL Server database.
+
+## Requirements
+
+- Java 17
+- Node.js 20.19+ and npm
+- SQL Server
+
+The backend uses Java 17 source compatibility. Set up SQL Server and configure the database connection in `streetify-backend/src/main/resources/application.properties` before starting the backend.
+
+## Install
+
+From the repository root:
+
+```powershell
+npm ci
+npm ci --prefix streetify-frontend
+```
+
+## Run locally
+
+Start the backend and frontend together:
+
+```powershell
+npm run dev
+```
+
+Or run them separately:
+
+```powershell
+npm run backend
+npm run frontend
+```
+
+The frontend is served at `http://localhost:5173`; the backend listens at `http://localhost:8080`. OpenAPI documentation is available at `http://localhost:8080/swagger-ui.html`.
+
+## Build
+
+```powershell
+npm run build:frontend
+npm run build:backend
+```
