@@ -1,7 +1,7 @@
 package com.streetify.dao;
 
-import com.streetify.entity.DocumentStatus;
 import com.streetify.entity.DriverDocument;
+import com.streetify.entity.DocumentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

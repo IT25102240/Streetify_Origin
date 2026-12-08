@@ -1,7 +1,7 @@
 package com.streetify.dao;
 
-import com.streetify.entity.DisputeStatus;
 import com.streetify.entity.DisputeTicket;
+import com.streetify.entity.DisputeStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

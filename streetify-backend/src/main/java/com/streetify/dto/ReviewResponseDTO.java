@@ -1,7 +1,6 @@
 package com.streetify.dto;
 
 import com.streetify.entity.Review;
-
 import java.time.LocalDateTime;
 
 /**
