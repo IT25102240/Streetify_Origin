@@ -42,3 +42,7 @@ The frontend is served at `http://localhost:5173`; the backend listens at `http:
 npm run build:frontend
 npm run build:backend
 ```
+
+## Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the free portfolio-demo hosting guide.

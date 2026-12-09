@@ -1,6 +1,7 @@
 import { tabStorage } from '../utils/storage';
 
-export const API_BASE_URL = 'http://localhost:8080/api';
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+export const API_BASE_URL = (configuredApiBaseUrl || 'http://localhost:8080/api').replace(/\/+$/, '');
 
 let refreshPromise: Promise<string | null> | null = null;
 

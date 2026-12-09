@@ -19,6 +19,7 @@ import NotificationCenter from "./components/NotificationCenter";
 import Footer            from "./components/Footer";
 import DemoSwitcher      from "./components/DemoSwitcher";
 
+import { API_BASE_URL } from "./api/apiClient";
 import { tabStorage } from "./utils/storage";
 
 type Screen = "login" | "home" | "booking" | "driver" | "payment" | "review" | "admin" | "history" | "support" | "profile" | "kiosk";
@@ -147,7 +148,7 @@ export default function App() {
       }
 
       // Automatically obtain real JWT token from seeded credentials if backend is running
-      fetch("http://localhost:8080/api/auth/login", {
+      fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: defaultEmail, password: "1111" }),

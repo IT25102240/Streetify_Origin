@@ -7,8 +7,7 @@
 --   • All Users:   '1111'      (or 'admin123')
 -- ════════════════════════════════════════════════════════════════════════════════
 
-USE streetify_db;
-GO
+
 
 SET QUOTED_IDENTIFIER ON;
 

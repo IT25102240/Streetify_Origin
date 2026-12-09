@@ -1,0 +1,6 @@
+.git
+.idea
+target
+uploads
+*.log
+hs_err_pid*

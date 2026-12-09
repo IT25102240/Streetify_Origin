@@ -4,13 +4,15 @@
 -- ════════════════════════════════════════════════════════════════════════════════
 
 -- 1. Create Database (Run if database does not already exist)
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'streetify_db')
-BEGIN
-    CREATE DATABASE streetify_db;
-    PRINT '✅ Database streetify_db created successfully.';
-END
-GO
 
+--IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'streetify_db')
+--BEGIN
+  --  CREATE DATABASE streetify_db;
+    -- PRINT '✅ Database streetify_db created successfully.';
+--END
+--GO
+CREATE DATABASE streetify_db;
+GO
 USE streetify_db;
 GO
 

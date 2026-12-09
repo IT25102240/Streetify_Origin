@@ -11,7 +11,7 @@
  */
 import { useState, useEffect, useRef } from "react";
 import { Btn, Card, Pill } from "../ui";
-import { apiClient } from "../api/apiClient";
+import { API_BASE_URL, apiClient } from "../api/apiClient";
 import BranchKiosk from "./BranchKiosk";
 import SystemStatusIndicator from "../components/SystemStatusIndicator";
 import { tabStorage } from "../utils/storage";
@@ -2056,7 +2056,7 @@ function DriverTripsPanel() {
                             </span>
                             <div className="text-slate-500 font-mono text-[10px] mt-0.5 break-all">Path: {doc.filePath}</div>
                           </div>
-                          <a href={`http://localhost:8080/api/driver/documents/${doc.id}/file`} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-900/40 hover:bg-blue-800 text-blue-300 border border-blue-700/50 transition-all flex-shrink-0">
+                          <a href={`${API_BASE_URL}/driver/documents/${doc.id}/file`} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-900/40 hover:bg-blue-800 text-blue-300 border border-blue-700/50 transition-all flex-shrink-0">
                             View ↗
                           </a>
                         </div>
@@ -2872,7 +2872,7 @@ function DriverDocsPanel() {
                     <td className="px-3 py-2 font-semibold text-white">{doc.driverName}</td>
                     <td className="px-3 py-2 font-mono uppercase text-eco">{doc.docType}</td>
                     <td className="px-3 py-2 font-mono text-slate-300 truncate max-w-[150px]" title={doc.originalFilename}>
-                      <a href={`http://localhost:8080/api/driver/documents/${doc.id}/file`} target="_blank" rel="noreferrer" className="text-blue-400 hover:text-blue-300 hover:underline transition-colors">
+                      <a href={`${API_BASE_URL}/driver/documents/${doc.id}/file`} target="_blank" rel="noreferrer" className="text-blue-400 hover:text-blue-300 hover:underline transition-colors">
                         {doc.originalFilename}
                       </a>
                     </td>
@@ -2945,7 +2945,7 @@ function DriverDocsPanel() {
                             </span>
                             <div className="text-slate-500 font-mono text-[10px] mt-0.5 break-all">Path: {doc.filePath}</div>
                           </div>
-                          <a href={`http://localhost:8080/api/driver/documents/${doc.id}/file`} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-900/40 hover:bg-blue-800 text-blue-300 border border-blue-700/50 transition-all flex-shrink-0">
+                          <a href={`${API_BASE_URL}/driver/documents/${doc.id}/file`} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-900/40 hover:bg-blue-800 text-blue-300 border border-blue-700/50 transition-all flex-shrink-0">
                             View ↗
                           </a>
                         </div>
